@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summit Air client portal</title>
+<meta name="claude:search" content="A client portal for a demo HVAC company, Summit Air Heating and Cooling, built on GoHighLevel. The owner sees a live overview of leads, a pipeline board, customers, upcoming visits, the six automations running the business, maintenance plan members and an AI assistant that answers questions about the data. Similar to a CRM dashboard or agency client portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--panel:light-dark(#f2f5f9,#17222e);--line:light-dark(#dde3ea,#26333f);--ink:light-dark(#13202c,#e8eef4);--mute:light-dark(#566472,#9aa9b7);--blue:light-dark(#1557b0,#5d9bff);--deep:#0e2f5c;--heat:light-dark(#d9480f,#ff8a4c);--ok:light-dark(#18794e,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--heat);outline-offset:2px}
+.scroll{overflow-x:auto}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--deep);color:#e9f0f8;padding:22px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center}
+.brand b{font-family:Archivo;font-size:19px;line-height:1.1}
+.brand small{display:block;color:#a9bdd4;font-size:13px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{color:#d7e3f1;text-decoration:none;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:500}
+.nav a:hover{background:#ffffff14}
+.nav a.on{background:#fff;color:var(--deep)}
+.role{margin-top:auto;background:#ffffff12;border-radius:12px;padding:12px;font-size:14px}
+.role label{display:block;color:#a9bdd4;font-size:13px;margin-bottom:6px}
+.role select{width:100%;min-height:44px;border-radius:8px;border:0;padding:0 10px;background:#fff;color:#13202c}
+.sync{font-size:13px;color:#a9bdd4}
+.sync i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4cc38a;margin-right:6px}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.mobnav{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.nav{flex-direction:row;overflow-x:auto}.nav a{flex:none}.role{margin-top:0}}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M6 30 L16 14 L22 23 L26 17 L34 30 Z" fill="#1557b0"/><path d="M16 14 L19 19 L13 19 Z" fill="#fff"/><circle cx="30" cy="11" r="4" fill="#d9480f"/></svg>
+    <div><b>Summit Air</b><small>Heating &amp; Cooling</small></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="role">
+    <label for="role">Viewing as</label>
+    <select id="role"><option value="owner">Mike Sullivan, Owner</option><option value="agency">Charles Toledo, Systems Builder</option></select>
+    <p class="sync" style="margin:10px 0 0"><i></i><span id="syncTxt">Connecting to GoHighLevel...</span></p>
+  </div>
+</aside>
+<main id="main">
+  <div class="top"><div><h1 id="title">Good morning, Mike</h1><p id="sub">Here is what your system handled for you.</p></div></div>
+  <div id="view"></div>
+</main>
+</div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--panel);border-radius:16px;padding:18px}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi b{display:block;font-family:Archivo;font-size:34px;line-height:1.1;margin-top:4px}
+.kpi.hero{background:var(--blue);color:#fff}.kpi.hero span{color:#dbe8fb}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.card h2{font-size:21px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.bar .t{height:14px;background:var(--panel);border-radius:8px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--blue);border-radius:8px}
+.bar em{font-style:normal;text-align:right;font-weight:600}
+@media(max-width:520px){.bar{grid-template-columns:110px minmax(0,1fr) 70px;font-size:14px}}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.feed li:first-child{border-top:0}
+.dot{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--panel);font-weight:700;font-size:13px;color:var(--blue)}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--panel);margin:2px 4px 2px 0}
+.tag.hot{background:color-mix(in srgb,var(--heat) 16%,transparent);color:var(--heat);font-weight:600}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+
+<style>
+.seg{display:inline-flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;border-radius:9px;font-weight:600}
+.seg button.on{background:var(--bg);box-shadow:0 1px 3px #0002}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;margin-top:16px;scroll-snap-type:x mandatory}
+.col{background:var(--panel);border-radius:14px;padding:12px;scroll-snap-align:start}
+.col h3{font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.col h3 small{color:var(--mute);font-family:Inter;font-weight:500}
+.deal{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;text-align:left;width:100%;display:block}
+.deal:hover{border-color:var(--blue)}
+.deal b{display:block;font-size:15px}
+.deal span{font-size:13px;color:var(--mute)}
+.deal em{font-style:normal;font-weight:700;float:right}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid var(--line)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
+.search{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);width:min(320px,100%);font-size:16px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+
+<style>
+.flowlist{display:grid;gap:14px}
+.wf{border:1px solid var(--line);border-radius:16px;padding:18px}
+.wf header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.wf h3{font-size:18px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.step{background:var(--panel);border-radius:10px;padding:8px 12px;font-size:14px}
+.step.trig{background:var(--blue);color:#fff;font-weight:600}
+.arrow{color:var(--mute)}
+.journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.js{border-radius:14px;padding:16px;background:var(--panel);border-top:5px solid var(--ok)}
+.js b{display:block;font-family:Archivo;font-size:17px}
+.js.now{border-top-color:var(--heat)}
+.chat{display:flex;flex-direction:column;height:min(640px,72vh);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:78%;padding:12px 14px;border-radius:14px;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--blue);color:#fff}
+.msg.a{align-self:flex-start;background:var(--panel)}
+.ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ask input{flex:1 1 240px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);font-size:16px}
+.btn{min-height:46px;border:0;border-radius:10px;padding:0 18px;background:var(--heat);color:#fff;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;min-height:40px;font-size:14px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--heat);color:#fff;padding:14px 18px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px #0004;animation:pop .3s ease;z-index:9}
+@keyframes pop{from{transform:translateY(20px);opacity:0}}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:8px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+.dlg{padding:22px}
+.dlg dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 12px;margin:16px 0}
+.dlg dt{color:var(--mute);font-size:14px}.dlg dd{margin:0;font-weight:500}
+.x{float:right;border:0;background:var(--panel);width:44px;height:44px;border-radius:10px;font-size:20px}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+{
+let C=[],ACT=[];
+
+const STAGES={Service:["New Lead","Contacted","Estimate Scheduled","Estimate Sent","Job Scheduled","Job Completed"],Club:["Plan Offered","Active Member","Tune-Up Due","Tune-Up Booked","Renewal Due"]};
+const PIPE_NAME={Service:"Service Pipeline",Club:"Comfort Club (Maintenance Plans)"};
+const WF=[
+{n:"01 | New Lead, Instant Response",why:"Every new lead hears back in seconds, not hours.",trig:"Tag added: new-lead",steps:["Create deal in New Lead","Text the lead","Email the lead","Alert the owner","Wait 10 min for a reply","Replied: move to Contacted","No reply: tag needs-call + call task"]},
+{n:"02 | Missed Call Text-Back",why:"A missed call becomes a text conversation instead of a lost job.",trig:"Inbound call missed",steps:["Text back with booking link","Tag missed-call","Create deal in New Lead","Alert the owner","Wait 30 min for a reply","Replied: move to Contacted","No reply: callback task"]},
+{n:"03 | Estimate Booked, Confirm & Remind",why:"Fewer no-shows on free estimates.",trig:"Free In-Home Estimate booked",steps:["Move deal to Estimate Scheduled","Tag estimate-booked","Confirmation email","Confirmation text","Reminder 1 day before","Reminder 2 hours before"]},
+{n:"04 | Estimate Sent, Follow-Up",why:"Estimates get followed up every time, without anyone remembering to.",trig:"Deal moved to Estimate Sent",steps:["Wait 1 day","Check-in text","Wait 2 days for a reply","Replied: alert owner","No reply: financing + warranty email","Wait 3 days","Personal call task"]},
+{n:"05 | Job Completed, Review & Comfort Club Offer",why:"Happy customers become reviews and yearly members.",trig:"Deal moved to Job Completed",steps:["Mark deal Won","Wait 2 hours","Review request text","Tag review-requested","Wait 3 days","Not a member: Comfort Club offer email","Create Comfort Club deal"]},
+{n:"06 | Comfort Club, Tune-Up Reminder",why:"Members actually book the tune-ups they paid for.",trig:"Member moved to Tune-Up Due",steps:["Booking link text","Booking link email","Wait 3 days","Not booked: second text","Wait 4 days","Call task"]}
+];
+const SCHED=[
+{who:"Derek Nguyen",what:"Free In-Home Estimate",cal:"Free In-Home Estimate",note:"Ductless mini-split, $5,400 quote"},
+{who:"Olivia Grant",what:"Free In-Home Estimate",cal:"Free In-Home Estimate",note:"AC replacement, system 15+ years"},
+{who:"Sofia Ramirez",what:"Compressor repair",cal:"Service job",note:"Comfort Club member, priority"},
+{who:"Linda Foster",what:"Comfort Club tune-up",cal:"Comfort Club Tune-Up",note:"Gas furnace, 11-15 years"}
+];
+const BUILD=[
+{t:"Strategy session",d:"Mapped how leads come in, where they slip and what the owner wants off his plate."},
+{t:"CRM foundation",d:"5 HVAC custom fields, Service Pipeline (6 stages), Comfort Club pipeline (5 stages)."},
+{t:"Booking",d:"Free In-Home Estimate (60 min) and Comfort Club Tune-Up (90 min) calendars."},
+{t:"Automations",d:"6 published workflows, built with GHL's AI builder and fixed by hand."},
+{t:"Live portal",d:"GHL webhooks feed Supabase, and this portal updates the second something changes.",now:1}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>'$'+n.toLocaleString('en-US');
+const ini=c=>c.first[0]+c.last[0];
+let open=[],won=[],members=[],urgent=[];
+function derive(){open=C.filter(c=>c.pipe==='Service'&&c.status==='open');won=C.filter(c=>c.status==='won');members=C.filter(c=>c.plan==='Comfort Club Member');urgent=C.filter(c=>(c.urgency||'').startsWith('Emergency'))}
+const sum=a=>a.reduce((t,c)=>t+c.value,0);
+
+const NAV=[["overview","Overview"],["pipeline","Pipeline"],["customers","Customers"],["schedule","Schedule"],["automations","Automations"],["club","Comfort Club"],["assistant","Ask Summit AI"],["build","How it was built"]];
+let role='owner';
+
+const views={
+overview(){
+  const bySrc={};C.forEach(c=>bySrc[c.source]=(bySrc[c.source]||0)+1);
+  const src=Object.entries(bySrc).sort((a,b)=>b[1]-a[1]);const mx=src.length?src[0][1]:1;
+  const byStage=STAGES.Service.slice(0,5).map(s=>[s,sum(open.filter(c=>c.stage===s))]);const mv=Math.max(...byStage.map(x=>x[1]));
+  return `<div class="kpis">
+   <div class="kpi hero"><span>Open pipeline</span><b>${money(sum(open))}</b><span>${open.length} active jobs</span></div>
+   <div class="kpi"><span>Won this month</span><b>${money(sum(won))}</b><span class="mute">${won.length} job completed</span></div>
+   <div class="kpi"><span>Emergency leads</span><b style="color:var(--heat)">${urgent.length}</b><span class="mute">no heat or no AC</span></div>
+   <div class="kpi"><span>Comfort Club members</span><b>${members.length}</b><span class="mute">${money(members.length*199)} a year</span></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Where the money is</h2>${byStage.map(([s,v])=>`<div class="bar"><span>${s}</span><div class="t"><i style="width:${mv?v/mv*100:0}%"></i></div><em>${money(v)}</em></div>`).join('')}
+   <h2 style="margin-top:22px">Where leads come from</h2>${src.map(([s,n])=>`<div class="bar"><span>${esc(s)}</span><div class="t"><i style="width:${n/mx*100}%;background:var(--heat)"></i></div><em>${n}</em></div>`).join('')}</div>
+   <div class="card"><h2>Needs you today</h2><ul class="feed">
+    ${urgent.map(c=>`<li><span class="dot">${ini(c)}</span><div><b>${esc(c.name)}</b> <span class="tag hot">Emergency</span><br><span class="mute">${esc(c.service)}, ${esc(c.system)}. ${esc(c.stage)}.</span></div></li>`).join('')}
+    ${C.filter(c=>c.stage==='Estimate Sent').map(c=>`<li><span class="dot">${ini(c)}</span><div><b>${esc(c.name)}</b> <span class="tag">Estimate out</span><br><span class="mute">${money(c.value)} waiting. Follow-up automation is running.</span></div></li>`).join('')}
+   </ul></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2><span class="live"></span>Live from GoHighLevel</h2><ul class="feed" id="act">${actHTML()}</ul></div>
+  <p class="note">Demo business with fictional customers. Every number updates live from the Summit Air GoHighLevel sub-account through Supabase.</p>`;
+},
+pipeline(){
+  return `<div class="seg" role="tablist">${Object.keys(STAGES).map(p=>`<button data-pipe="${p}" class="${p===pipeSel?'on':''}">${PIPE_NAME[p]}</button>`).join('')}</div>
+  <div class="board">${STAGES[pipeSel].map(s=>{const ds=C.filter(c=>c.pipe===pipeSel&&c.stage===s);return `<section class="col"><h3>${s}<small>${ds.length} · ${money(sum(ds))}</small></h3>${ds.map(c=>`<button class="deal" data-id="${C.indexOf(c)}"><em>${money(c.value)}</em><b>${esc(c.name)}</b><span>${esc(c.service)} · ${esc(c.source)}</span>${c.urgency.startsWith('Emergency')?'<br><span class="tag hot">Emergency</span>':''}${c.status==='won'?'<br><span class="tag ok">Won</span>':''}</button>`).join('')}</section>`}).join('')}</div>`;
+},
+customers(){
+  return `<input class="search" id="q" type="search" placeholder="Search name, service or source" aria-label="Search customers" value="${esc(q)}">
+  <div class="card" style="margin-top:14px;padding:8px 12px"><table class="stack"><thead><tr><th>Customer</th><th>Needs</th><th>System</th><th>Stage</th><th>Value</th></tr></thead><tbody>
+  ${C.filter(c=>(c.name+c.service+c.source+c.system).toLowerCase().includes(q.toLowerCase())).map(c=>`<tr class="click" data-id="${C.indexOf(c)}" tabindex="0"><td><b>${esc(c.name)}</b><br><span class="mute">${esc(c.source)}</span></td><td>${esc(c.service)}</td><td>${esc(c.system)}, ${esc(c.age)}</td><td>${esc(c.stage)}</td><td>${money(c.value)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+},
+schedule(){
+  return `<div class="grid2"><div class="card"><h2>Upcoming visits</h2><ul class="feed">${SCHED.map(s=>`<li><span class="dot">${s.who.split(' ').map(x=>x[0]).join('')}</span><div><b>${esc(s.who)}</b> <span class="tag">${esc(s.cal)}</span><br><span class="mute">${esc(s.what)}. ${esc(s.note)}.</span></div></li>`).join('')}</ul><p class="note">Visits come from deals in Estimate Scheduled, Job Scheduled and Tune-Up Booked.</p></div>
+  <div class="card"><h2>Booking links</h2><p class="mute" style="margin-top:0">Sent automatically by the workflows.</p>
+  <p><b>Free In-Home Estimate</b><br><span class="mute">60 minutes, weekdays 8 AM to 5 PM</span></p>
+  <p><b>Comfort Club Tune-Up</b><br><span class="mute">90 minutes, members only</span></p>
+  <p><b>Reminders</b><br><span class="mute">Text 1 day before and 2 hours before every estimate.</span></p></div></div>`;
+},
+automations(){
+  return `<div class="kpis"><div class="kpi hero"><span>Live automations</span><b>6</b><span>all published</span></div><div class="kpi"><span>Lead response time</span><b>Instant</b><span class="mute">text + email on arrival</span></div><div class="kpi"><span>Follow-ups to remember</span><b>0</b><span class="mute">the system handles them</span></div></div>
+  <div class="flowlist">${WF.map(w=>`<article class="wf"><header><h3>${esc(w.n)}</h3><span class="tag ok">Published</span></header><p class="mute" style="margin:6px 0 0">${esc(w.why)}</p><div class="steps"><span class="step trig">${esc(w.trig)}</span>${w.steps.map(s=>`<span class="arrow" aria-hidden="true">→</span><span class="step">${esc(s)}</span>`).join('')}</div></article>`).join('')}</div>`;
+},
+club(){
+  const cl=C.filter(c=>c.pipe==='Club');
+  return `<div class="kpis"><div class="kpi hero"><span>Members</span><b>${members.length}</b><span>${money(members.length*199)} recurring a year</span></div><div class="kpi"><span>Tune-ups due</span><b>${cl.filter(c=>c.stage==='Tune-Up Due').length}</b><span class="mute">reminder sequence running</span></div><div class="kpi"><span>Offers out</span><b>${cl.filter(c=>c.stage==='Plan Offered').length}</b><span class="mute">sent after a completed job</span></div></div>
+  <div class="card"><h2>Comfort Club, $199 a year</h2><p class="mute" style="margin-top:0">2 tune-ups, priority service and 15% off repairs.</p><table class="stack"><thead><tr><th>Member</th><th>System</th><th>Status</th></tr></thead><tbody>${members.concat(cl.filter(c=>c.plan!=='Comfort Club Member')).map(c=>`<tr class="click" data-id="${C.indexOf(c)}" tabindex="0"><td><b>${esc(c.name)}</b></td><td>${esc(c.system)}, ${esc(c.age)}</td><td>${c.pipe==='Club'?esc(c.stage):'Member (service customer)'}</td></tr>`).join('')}</tbody></table></div>`;
+},
+assistant(){
+  return `<div class="chat"><div class="msgs" id="msgs" aria-live="polite"><div class="msg a">Hi Mike. Ask me anything about your leads, jobs, estimates or members. I read your live GoHighLevel data.</div></div>
+  <div class="chips">${["Who should I call first today?","How much is sitting in estimates?","Which customers are good Comfort Club prospects?","What is my newest lead?"].map(t=>`<button class="chip">${t}</button>`).join('')}</div>
+  <form class="ask" id="askf"><input id="askq" placeholder="Ask Summit AI" aria-label="Ask Summit AI" autocomplete="off"><button class="btn">Ask</button></form></div>
+  <p class="note" id="aiNote">Answers are worked out from the live GoHighLevel data.</p>`;
+},
+build(){
+  return `<div class="journey">${BUILD.map((b,i)=>`<div class="js${b.now?' now':''}"><span class="mute">Step ${i+1}</span><b>${b.t}</b><span style="font-size:14px">${b.d}</span></div>`).join('')}</div>
+  <div class="grid2"><div class="card"><h2>The system in one line</h2><p style="font-size:19px;margin:0">A lead comes in, gets an instant reply, books an estimate, gets reminded, gets followed up, becomes a 5-star review, then a yearly member.</p></div>
+  <div class="card"><h2>Built with</h2>${["GoHighLevel CRM","GHL Workflows + AI builder","GHL Calendars","Supabase (database + edge functions)","Realtime webhooks","Custom portal","Built with Claude"].map(t=>`<span class="tag">${t}</span>`).join('')}<p class="note">Built by Charles Toledo, GoHighLevel and AI automation specialist.</p></div></div>`;
+}};
+
+let pipeSel='Service',q='';
+const titles={overview:["Good morning, Mike","Here is what your system handled for you."],pipeline:["Pipeline","Every job, from first call to completed."],customers:["Customers","Everyone in your CRM, with their system details."],schedule:["Schedule","Estimates, jobs and tune-ups on the books."],automations:["Automations","Six workflows working while you are on the job."],club:["Comfort Club","Your recurring maintenance members."],assistant:["Ask Summit AI","Plain-English answers about your business."],build:["How it was built","From strategy session to live system."]};
+
+function route(){
+  let v=location.hash.slice(1);if(!views[v])v='overview';
+  $('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===v?'on':''}">${l}</a>`).join('');
+  let [t,s]=titles[v];
+  if(v==='overview'&&role==='agency'){t='Summit Air, client account';s='Live system health for your client.'}
+  $('#title').textContent=t;$('#sub').textContent=s;
+  $('#view').innerHTML=views[v]();
+  if(v==='assistant')initChat();
+  if(v==='customers'){const i=$('#q');i.oninput=()=>{q=i.value;const pos=i.selectionStart;route();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
+}
+function showC(c){
+  $('#dlgBody').innerHTML=`<button class="x" aria-label="Close" id="xb">×</button><h2>${esc(c.name)}</h2><p class="mute" style="margin:4px 0 0">${esc(PIPE_NAME[c.pipe])} · ${esc(c.stage)}</p><dl>
+  ${[["Service needed",c.service],["System type",c.system],["System age",c.age],["Urgency",c.urgency],["Maintenance plan",c.plan],["Lead source",c.source],["Deal value",money(c.value)],["Phone",c.phone],["Email",c.email]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="note">Fictional customer for the demo.</p>`;
+  $('#dlg').showModal();$('#xb').onclick=()=>$('#dlg').close();
+}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-id]');if(d){showC(C[+d.dataset.id]);return}
+  const p=e.target.closest('[data-pipe]');if(p){pipeSel=p.dataset.pipe;route()}
+  const ch=e.target.closest('.chip');if(ch){ask(ch.textContent)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const d=e.target.closest('tr[data-id]');if(d)showC(C[+d.dataset.id])}});
+$('#role').onchange=e=>{role=e.target.value;route()};
+addEventListener('hashchange',route);
+
+const SB_URL='https://mnzzweztucphkbcouirn.supabase.co';
+const SB_KEY='sb_publishable_GsfvnlNaehPUh3WJPY1kvg_OjKsVuTU';
+let hist=[],busy=false;
+function bubble(cls,text){const m=document.createElement('div');m.className='msg '+cls;m.textContent=text;$('#msgs').append(m);$('#msgs').scrollTop=1e9;return m}
+function initChat(){hist.forEach(h=>bubble(h.role==='user'?'u':'a',h.content));$('#askf').onsubmit=e=>{e.preventDefault();const v=$('#askq').value.trim();if(v){$('#askq').value='';ask(v)}}}
+function local(qs){
+  const t=qs.toLowerCase();
+  if(t.includes('call first'))return `Call ${urgent.map(c=>c.name).join(', ')||'nobody urgent right now'} first. They are emergency leads with no heat or no AC. Then the estimates waiting on a decision: ${C.filter(c=>c.stage==='Estimate Sent').map(c=>c.name).join(' and ')}, worth ${money(sum(C.filter(c=>c.stage==='Estimate Sent')))}.`;
+  if(t.includes('estimate'))return `${money(sum(C.filter(c=>c.stage.startsWith('Estimate'))))} is sitting in estimates: ${C.filter(c=>c.stage.startsWith('Estimate')).map(c=>c.name+' ('+money(c.value)+')').join(', ')}.`;
+  if(t.includes('comfort club'))return `Best prospects are customers with systems 11+ years old who are not members yet: ${C.filter(c=>c.plan!=='Comfort Club Member'&&/11|15/.test(c.age)).map(c=>c.name).join(', ')}.`;
+  if(t.includes('new'))return `Newest lead: ${C[0]?C[0].name+', '+(C[0].service||'service not set yet')+' ('+C[0].stage+')':'none yet'}.`;
+  return `You have ${open.length} open jobs worth ${money(sum(open))}, ${urgent.length} emergency leads and ${members.length} Comfort Club members.`;
+}
+async function ask(qs){
+  if(busy)return;if(location.hash!=='#assistant'){location.hash='assistant';await new Promise(r=>setTimeout(r,50))}
+  busy=true;bubble('u',qs);hist.push({role:'user',content:qs});const a=bubble('a','Thinking...');
+  try{
+    const r=await fetch(SB_URL+'/functions/v1/ask-ai',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({messages:hist})});
+    if(!r.ok)throw 0;const j=await r.json();a.textContent=j.text||local(qs);
+  }catch{a.textContent=local(qs)}
+  hist.push({role:'assistant',content:a.textContent});busy=false;
+}
+function actHTML(){return ACT.length?ACT.slice(0,6).map(x=>`<li><span class="dot" style="${x.kind==='lead'?'background:var(--heat);color:#fff':''}">${x.kind==='lead'?'+':'↻'}</span><div><b>${esc(x.title)}</b><br><span class="mute">${esc(x.detail||'')} · ${new Date(x.created_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span></div></li>`).join(''):'<li class="mute">Waiting for activity...</li>'}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),5200)}
+let sb=null;
+async function load(){
+  const [c,o,a]=await Promise.all([sb.from('contacts').select('*').order('created_at',{ascending:false}),sb.from('opportunities').select('*'),sb.from('activity').select('*').order('created_at',{ascending:false}).limit(20)]);
+  if(c.error){$('#syncTxt').textContent='Could not reach the database';return}
+  const opps=o.data||[];
+  C=c.data.map(r=>{const op=opps.find(x=>x.contact_email===r.email&&x.pipeline==='Service Pipeline')||opps.find(x=>x.contact_email===r.email)||{};return{first:r.first_name||'',last:r.last_name||'',name:((r.first_name||'')+' '+(r.last_name||'')).trim()||r.email,source:r.source||'',service:r.service||'',system:r.system||'',age:r.system_age||'',urgency:r.urgency||'',plan:r.plan||'Not a Member',pipe:op.pipeline==='Comfort Club (Maintenance Plans)'?'Club':'Service',stage:op.stage||'New Lead',value:Number(op.value||0),status:op.status||'open',phone:r.phone||'',email:r.email}});
+  ACT=a.data||[];derive();
+  $('#syncTxt').textContent='Live from GoHighLevel';
+  const keep=document.activeElement&&document.activeElement.id==='askq';if(!keep)route();
+}
+async function start(){
+  if(!window.supabase){$('#syncTxt').textContent='Offline';return}
+  sb=supabase.createClient(SB_URL,SB_KEY);
+  await load();
+  let t;sb.channel('ghl-live').on('postgres_changes',{event:'*',schema:'public'},p=>{if(p.table==='activity'&&p.eventType==='INSERT')toast(p.new.title);clearTimeout(t);t=setTimeout(load,400)}).subscribe();
+}
+derive();
+route();
+start();
+}
+</script>
+</body>
+</html>
